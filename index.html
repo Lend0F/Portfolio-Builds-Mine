@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lend — Builds &amp; Construções para Minecraft</title>
+  <meta name="description" content="Portfólio de Lend: builds e mapas completos para Minecraft no modo Criativo. Medieval, moderno, fantasia, terrenos, spawns e interiores sob medida — com calculadora de orçamento.">
+  <meta name="theme-color" content="#0b0f14">
+  <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Press+Start+2P&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261206">
+  <link rel="stylesheet" href="assets/css/calculator.css?v=20261206">
+</head>
+<body>
+
+  <noscript>
+    <div class="noscript-warning">
+      Ative o JavaScript para ver o portfólio e usar a calculadora de orçamento.
+    </div>
+  </noscript>
+
+  <!-- ===== Header ===== -->
+  <header class="site-header" id="topo">
+    <div class="container header-inner">
+      <a href="#topo" class="brand" aria-label="Lend Builds - início">
+        <span class="brand-mark" aria-hidden="true">
+          <span></span><span></span><span></span><span></span>
+        </span>
+        <span class="brand-name">LEND</span>
+        <span class="brand-tag">BUILDS</span>
+      </a>
+
+      <nav class="main-nav" id="main-nav" aria-label="Navegação principal">
+        <a href="#inicio" class="nav-link">Início</a>
+        <a href="#portfolio" class="nav-link">Portfólio</a>
+        <a href="#orcamento" class="nav-link">Orçamento</a>
+        <a href="#processo" class="nav-link">Processo</a>
+        <a href="#contato" class="nav-link">Contato</a>
+      </nav>
+
+      <a href="#orcamento" class="btn btn-sm btn-primary header-cta">Calcular orçamento</a>
+
+      <button class="menu-toggle" id="menu-toggle" aria-label="Abrir menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===== Hero ===== -->
+    <section class="hero" id="inicio">
+      <div class="hero-glow" aria-hidden="true"></div>
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <span class="eyebrow"><span class="eyebrow-square"></span> Portfólio 2026 · Builds</span>
+          <h1>Do bloco ao <span class="text-accent">mundo.</span></h1>
+          <p class="hero-lead">
+            Construções completas no <strong>modo Criativo</strong> para servidores, mapas e projetos sob medida.
+            Do spawn ao mapa inteiro, com direção de arte, detalhamento e entrega em
+            <strong>.schem</strong>, <strong>.litematic</strong> ou world — pronto para instalar.
+          </p>
+          <div class="hero-actions">
+            <a href="#portfolio" class="btn btn-primary">Explorar builds <span aria-hidden="true">↓</span></a>
+            <a href="#orcamento" class="btn btn-ghost">Calcular orçamento</a>
+          </div>
+          <div class="hero-stats">
+            <div class="stat"><strong data-count="18">0</strong><span>Builds entregues</span></div>
+            <div class="stat"><strong data-count="6">0</strong><span>Mapas completos</span></div>
+            <div class="stat"><strong data-count="9">0</strong><span>Estilos dominados</span></div>
+          </div>
+        </div>
+
+        <div class="hero-visual" aria-label="Ilustração isométrica de um castelo medieval construído em Minecraft">
+          <div class="hero-frame">
+            <img src="assets/img/hero-build.svg" alt="Castelo medieval isométrico com torres, muralhas e árvores">
+            <span class="pixel-badge badge-a">Creative Mode</span>
+            <span class="pixel-badge badge-b">.schem / world</span>
+            <span class="pixel-badge badge-c">1:1 sob medida</span>
+          </div>
+          <div class="hero-frame-shadow" aria-hidden="true"></div>
+        </div>
+      </div>
+      <div class="container scroll-hint" aria-hidden="true"><span></span> role para explorar</div>
+    </section>
+
+    <!-- ===== Portfólio ===== -->
+    <section class="section portfolio" id="portfolio">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-index">01 / PORTFÓLIO</span>
+          <h2>Mundos construídos</h2>
+          <p>Uma seleção de estilos e escalas. Filtre por categoria e abra cada projeto para ver os detalhes da entrega.</p>
+        </div>
+
+        <div class="filters" id="filters" aria-label="Filtrar builds por categoria"></div>
+        <div class="cards-grid" id="cards-grid"></div>
+        <p class="empty-state" id="empty-state" hidden>Nenhum build nesta categoria ainda. Volte em breve!</p>
+
+        <p class="portfolio-note">
+          <span aria-hidden="true">✦</span> As imagens são ilustrações de exemplo — troque pelos seus renders e prints em <code>assets/img/</code>.
+        </p>
+      </div>
+    </section>
+
+    <!-- ===== Calculadora de orçamento ===== -->
+    <section class="section calculator" id="orcamento">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-index">02 / ORÇAMENTO</span>
+          <h2>Estime seu <span class="text-accent">projeto</span></h2>
+          <p>
+            Monte o escopo do build e receba uma faixa de preço e um prazo estimado na hora.
+            Todos os projetos são feitos no modo Criativo, com entrega organizada e revisões incluídas.
+          </p>
+        </div>
+
+        <div class="calc-layout">
+          <form class="calc-form" id="calc-form" novalidate>
+            <div class="calc-form-head">
+              <span class="calc-form-label">Configurador do projeto</span>
+              <span class="calc-form-hint">Preços base em R$ · o resultado atualiza na hora</span>
+            </div>
+
+            <!-- Grupos de escopo e termos comerciais gerados via JS -->
+            <div id="calc-groups"></div>
+
+            <!-- Moeda / público -->
+            <fieldset class="calc-group calc-group-currency">
+              <legend>
+                <span class="group-num" id="currency-num">11</span>
+                <span class="group-copy">
+                  <span class="group-title">Moeda / público</span>
+                  <span class="group-hint">Define como os valores serão exibidos no resultado.</span>
+                </span>
+              </legend>
+              <div class="option-grid option-grid-3" id="currency-options"></div>
+            </fieldset>
+          </form>
+
+          <aside class="calc-result" id="resultado" aria-live="polite" aria-atomic="true">
+            <div class="result-card">
+              <div class="result-top">
+                <span class="result-label"><span class="live-dot" aria-hidden="true"></span> Estimativa inicial</span>
+                <span class="result-currency" id="result-currency">BRL</span>
+              </div>
+
+              <p class="result-price" id="result-price">R$ 0 – R$ 0</p>
+
+              <div class="result-deadline">
+                <span>Prazo estimado</span>
+                <strong id="result-deadline">—</strong>
+              </div>
+
+              <ul class="result-breakdown" id="result-breakdown"></ul>
+
+              <details class="result-choices" open>
+                <summary>Resumo das escolhas</summary>
+                <ul id="result-choices"></ul>
+              </details>
+
+              <div class="result-actions">
+                <button type="button" class="btn btn-primary btn-block" id="copy-budget">
+                  Solicitar orçamento exato <span aria-hidden="true">↗</span>
+                </button>
+                <a class="btn btn-ghost btn-block" id="email-budget" href="mailto:contato@lend.com">Enviar por e-mail</a>
+                <button type="button" class="btn btn-quiet btn-block" id="reset-budget">Recomeçar escolhas</button>
+              </div>
+
+              <p class="result-disclaimer" id="result-disclaimer">
+                <strong>Estimativa inicial.</strong> O valor final é confirmado após análise das referências
+                e alinhamento do projeto. Não inclui plugins, mods ou hospedagem.
+              </p>
+            </div>
+          </aside>
+        </div>
+
+        <!-- Barra fixa mobile: resumo rápido enquanto o formulário é preenchido -->
+        <div class="calc-dock" id="calc-dock" aria-hidden="true">
+          <div class="calc-dock-main">
+            <span class="calc-dock-label">Estimativa</span>
+            <div class="calc-dock-line">
+              <strong id="calc-dock-price">R$ 0 – R$ 0</strong>
+              <span class="calc-dock-days" id="calc-dock-deadline">—</span>
+            </div>
+          </div>
+          <a class="btn btn-primary btn-sm" href="#resultado">Ver resumo <span aria-hidden="true">↓</span></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Processo ===== -->
+    <section class="section process" id="processo">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-index">03 / COMO TRABALHO</span>
+          <h2>Da referência ao world</h2>
+          <p>Um processo direto, com etapas claras para você acompanhar cada avanço e aprovar sem surpresas.</p>
+        </div>
+
+        <div class="steps-grid">
+          <article class="step-card">
+            <span class="step-number">01</span>
+            <div class="step-icon" aria-hidden="true">✎</div>
+            <h3>Briefing &amp; referências</h3>
+            <p>Você envia o estilo, o tamanho, as referências e o uso final. Eu alinho escopo, paleta, escala e prazo.</p>
+          </article>
+          <article class="step-card">
+            <span class="step-number">02</span>
+            <div class="step-icon" aria-hidden="true">◫</div>
+            <h3>Blockout &amp; construção</h3>
+            <p>Defino a silhueta e o layout no Criativo, aprovo a base com você e sigo para o detalhamento e o terreno.</p>
+          </article>
+          <article class="step-card">
+            <span class="step-number">03</span>
+            <div class="step-icon" aria-hidden="true">✓</div>
+            <h3>Polimento &amp; entrega</h3>
+            <p>Texturização, interiores, orgânicos e revisões. Entrego o arquivo organizado e pronto para o seu servidor.</p>
+          </article>
+        </div>
+
+        <div class="extras">
+          <div class="extra-item"><span aria-hidden="true">◼</span> 100% modo Criativo</div>
+          <div class="extra-item"><span aria-hidden="true">◼</span> Escala 1:1 e WorldEdit</div>
+          <div class="extra-item"><span aria-hidden="true">◼</span> .schem, .litematic ou world</div>
+          <div class="extra-item"><span aria-hidden="true">◼</span> Revisões e suporte pós-entrega</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== Contato ===== -->
+    <section class="section contact" id="contato">
+      <div class="container">
+        <div class="contact-box">
+          <div class="contact-copy">
+            <span class="section-index">04 / CONTATO</span>
+            <h2>Pronto para construir <span class="text-accent">junto?</span></h2>
+            <p>
+              Monte sua estimativa acima e me envie o resumo. Se preferir, fale direto comigo por e-mail
+              ou Discord com as referências do projeto — respondo em até 24h.
+            </p>
+
+            <div class="contact-list">
+              <a class="contact-item" href="mailto:contato@lend.com">
+                <span class="contact-icon" aria-hidden="true">✉</span>
+                <span><small>E-mail</small><strong>contato@lend.com</strong></span>
+              </a>
+              <a class="contact-item" href="#contato" data-placeholder="Discord">
+                <span class="contact-icon" aria-hidden="true">◉</span>
+                <span><small>Discord</small><strong>lend#0001</strong></span>
+              </a>
+              <div class="contact-item">
+                <span class="contact-icon" aria-hidden="true">◷</span>
+                <span><small>Resposta</small><strong>em até 24h</strong></span>
+              </div>
+            </div>
+
+            <div class="signature">
+              <span class="signature-name">Lend</span>
+              <span class="signature-role">construindo mundos bloco a bloco · desde 2021</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ===== Footer ===== -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <span class="brand-name">LEND <span class="brand-tag">BUILDS</span></span>
+        <p>Builds &amp; mapas completos para Minecraft.</p>
+      </div>
+      <div class="footer-links">
+        <a href="#inicio">Início</a>
+        <a href="#portfolio">Portfólio</a>
+        <a href="#orcamento">Orçamento</a>
+        <a href="#processo">Processo</a>
+        <a href="#contato">Contato</a>
+      </div>
+      <p class="footer-copy">© <span id="year"></span> Lend · Feito com blocos e café.</p>
+    </div>
+  </footer>
+
+  <!-- ===== Modal de detalhes ===== -->
+  <div class="modal" id="modal" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <div class="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <button class="modal-close" data-close aria-label="Fechar">×</button>
+      <div class="modal-image-wrap"><img id="modal-image" src="" alt=""></div>
+      <div class="modal-body">
+        <span class="modal-category" id="modal-category"></span>
+        <h3 id="modal-title"></h3>
+        <p id="modal-description"></p>
+        <div class="modal-tags" id="modal-tags"></div>
+        <a href="#orcamento" class="btn btn-primary" data-close>Quero um build assim <span aria-hidden="true">↗</span></a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast para cópia do resumo -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="assets/js/data.js?v=20261206"></script>
+  <script src="assets/js/script.js?v=20261206"></script>
+</body>
+</html>
