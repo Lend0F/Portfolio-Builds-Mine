@@ -33,9 +33,6 @@
 
   const formatBase = (value) => `${baseCurrency().symbol} ${formatNumber(value)}`;
 
-  const formatBaseRange = (min, max) =>
-    min === max ? formatBase(min) : `${formatBase(min)} – ${formatBase(max)}`;
-
   const formatMoney = (value, currencyCode) => {
     const currency = pricingConfig.currencies[currencyCode] || pricingConfig.currencies.BRL;
     return `${currency.symbol} ${formatNumber(value)}`;
@@ -51,11 +48,15 @@
     return Math.max(0, Math.round(value / safeStep) * safeStep);
   };
 
-  const daysText = (min, max) => {
+  const convertToCurrency = (valueBRL, currency, step = currency.step) => {
+    const divisor = currency.divisor > 0 ? currency.divisor : 1;
+    return roundTo(valueBRL / divisor, step);
+  };
+
+  const daysText = (days) => {
     const words = (pricingConfig && pricingConfig.deadlines) ||
       { singular: "dia", plural: "dias" };
-    if (min === max) return `${min} ${min === 1 ? words.singular : words.plural}`;
-    return `${min}–${max} ${words.plural}`;
+    return `${days} ${days === 1 ? words.singular : words.plural}`;
   };
 
   /* ---------------------------------------------------------
@@ -263,6 +264,7 @@
     const currencyHost = el("#currency-options");
     const currencyNumber = el("#currency-num");
     const priceEl = el("#result-price");
+    const rangeEl = el("#result-range");
     const currencyEl = el("#result-currency");
     const deadlineEl = el("#result-deadline");
     const breakdownEl = el("#result-breakdown");
@@ -288,11 +290,10 @@
         return multiplier === 1 ? "sem acréscimo" : `×${String(multiplier).replace(".", ",")}`;
       }
 
-      const [min, max] = option.price || [0, 0];
-      if (min === 0 && max === 0) return "incluso";
-      if (group.base) return formatBaseRange(min, max);
-      if (min === 0) return `até ${formatBase(max)}`;
-      return `+${formatBaseRange(min, max)}`;
+      const price = option.price == null ? 0 : option.price;
+      if (price === 0) return "incluso";
+      if (group.base) return formatBase(price);
+      return `+${formatBase(price)}`;
     };
 
     const optionMeta = (group, option) => {
@@ -312,17 +313,13 @@
       }
 
       if (group.type === "extra") {
-        return (option.price && (option.price[0] || option.price[1]))
-          ? "somado ao final"
-          : "sem custo extra";
+        return (option.price || 0) > 0 ? "somado ao final" : "sem custo extra";
       }
 
-      if (option.days) {
-        const [min, max] = option.days;
-        if (min === 0 && max === 0) {
-          return group.base ? "prazo base" : "sem prazo extra";
-        }
-        const text = daysText(min, max);
+      if (option.days != null) {
+        const days = option.days;
+        if (days === 0) return group.base ? "prazo base" : "sem prazo extra";
+        const text = daysText(days);
         return group.base ? `prazo base ${text}` : `prazo +${text}`;
       }
 
@@ -414,34 +411,28 @@
       });
     };
 
+    const formatValue = (valueBRL, currency) =>
+      formatMoney(convertToCurrency(valueBRL, currency), currency.code);
+
     /* ----- Cálculo ----- */
     const calculate = () => {
       const scope = scopeGroups.map((group) => ({ group, option: selectedOption(group) }));
       const commercial = commercialGroups.map((group) => ({ group, option: selectedOption(group) }));
       const currency = selectedCurrency();
 
-      /* 1. Escopo: base (dimensões) + adicionais de complexidade. */
-      let baseMin = 0;
-      let baseMax = 0;
-      let daysMin = 0;
-      let daysMax = 0;
+      /* 1. Escopo: soma dos valores e prazos fixos escolhidos. */
+      let scopeSubtotal = 0;
+      let daysTotal = 0;
 
-      scope.forEach(({ group, option }) => {
-        if (option.price) {
-          baseMin += option.price[0] || 0;
-          baseMax += option.price[1] || 0;
-        }
-        if (option.days) {
-          daysMin += option.days[0] || 0;
-          daysMax += option.days[1] || 0;
-        }
+      scope.forEach(({ option }) => {
+        scopeSubtotal += option.price || 0;
+        daysTotal += option.days || 0;
       });
 
-      /* 2. Multiplicadores comerciais (exclusividade, urgência). */
+      /* 2. Multiplicadores comerciais + extra de entrega. */
       let multiplier = 1;
       let daysFactor = 1;
-      let extraMin = 0;
-      let extraMax = 0;
+      let extra = 0;
 
       commercial.forEach(({ group, option }) => {
         if (group.type === "multiplier") {
@@ -449,71 +440,131 @@
           daysFactor *= option.daysFactor == null ? 1 : option.daysFactor;
         }
         if (group.type === "extra") {
-          extraMin += (option.price && option.price[0]) || 0;
-          extraMax += (option.price && option.price[1]) || 0;
+          extra += option.price || 0;
         }
-        if (option.days) {
-          daysMin += option.days[0] || 0;
-          daysMax += option.days[1] || 0;
+        if (option.days != null) {
+          daysTotal += option.days || 0;
         }
       });
 
-      /* 3. Aplica multiplicadores e soma o extra de entrega ao final. */
-      const totalMin = baseMin * multiplier + extraMin;
-      const totalMax = baseMax * multiplier + extraMax;
+      /* 3. Valor central em BRL, com multiplicadores e extra ao final. */
+      const subtotalWithMultiplier = scopeSubtotal * multiplier;
+      const valueBRL = subtotalWithMultiplier + extra;
 
-      /* 4. Converte para a moeda escolhida. */
-      const convert = (value) => roundTo(value / currency.divisor, currency.step);
-      let priceMin = convert(totalMin);
-      let priceMax = convert(totalMax);
-      if (priceMax < priceMin) priceMax = priceMin;
+      /* 4. Prazo central: dias somados × fator de urgência. */
+      const finalDays = Math.max(
+        config.deadlines.minDays,
+        Math.round(daysTotal * daysFactor)
+      );
 
-      /* 5. Prazo: soma os dias e reduz pela urgência. */
-      let finalMin = Math.ceil(daysMin * daysFactor);
-      let finalMax = Math.ceil(daysMax * daysFactor);
-      finalMin = Math.max(config.deadlines.minDays, finalMin);
-      finalMax = Math.max(finalMin, finalMax);
+      /* 5. Converte o valor central e calcula a margem de ±15%. */
+      const margin = config.estimate && config.estimate.marginPercent != null
+        ? config.estimate.marginPercent
+        : 0.15;
+      const rangeStep = currency.rangeStep || currency.step || 1;
 
-      const priceText = formatMoneyRange(priceMin, priceMax, currency.code);
-      const deadlineText = daysText(finalMin, finalMax);
+      const priceValue = convertToCurrency(valueBRL, currency);
+      const rangeMin = convertToCurrency(valueBRL * (1 - margin), currency, rangeStep);
+      const rangeMax = convertToCurrency(valueBRL * (1 + margin), currency, rangeStep);
+
+      const priceText = formatMoney(priceValue, currency.code);
+      const rangeText = `Faixa final conforme referências: ${
+        formatMoneyRange(rangeMin, rangeMax, currency.code)
+      }`;
+      const deadlineText = daysText(finalDays);
 
       return {
         scope,
         commercial,
         currency,
-        priceMin,
-        priceMax,
-        priceText,
-        deadlineText,
-        baseMin,
-        baseMax,
+        scopeSubtotal,
+        subtotalWithMultiplier,
+        valueBRL,
+        extra,
         multiplier,
         daysFactor,
-        extraMin,
-        extraMax,
-        totalMin,
-        totalMax
+        daysTotal,
+        finalDays,
+        priceValue,
+        rangeMin,
+        rangeMax,
+        priceText,
+        rangeText,
+        deadlineText
       };
     };
 
     /* ----- Texto do resumo (copiar / e-mail) ----- */
     const buildSummary = (model) => {
-      const choiceLines = [...model.scope, ...model.commercial].map(({ group, option }) => {
+      const scopeLines = model.scope.map(({ group, option }) => {
         const detail = option.detail ? ` — ${option.detail}` : "";
-        return `- ${group.title}: ${option.label}${detail}`;
+        const price = option.price || 0;
+        const days = option.days || 0;
+        const pricePart = price === 0
+          ? "incluso"
+          : `${group.base ? "" : "+"}${formatValue(price, model.currency)}`;
+        const daysPart = days === 0
+          ? (group.base ? "prazo base" : "sem prazo extra")
+          : `${group.base ? "prazo base " : "prazo +"}${daysText(days)}`;
+        return `- ${group.title}: ${option.label}${detail} (${pricePart} · ${daysPart})`;
+      });
+
+      const commercialLines = model.commercial.map(({ group, option }) => {
+        const detail = option.detail ? ` — ${option.detail}` : "";
+        let contribution;
+
+        if (group.type === "multiplier") {
+          const multiplier = option.multiplier == null ? 1 : option.multiplier;
+          contribution = multiplier === 1
+            ? "sem acréscimo"
+            : `×${String(multiplier).replace(".", ",")}`;
+          if (option.daysFactor != null) {
+            contribution += option.daysFactor === 1
+              ? " · prazo integral"
+              : ` · prazo −${Math.round((1 - option.daysFactor) * 100)}%`;
+          }
+        } else if (group.type === "extra") {
+          contribution = (option.price || 0) > 0
+            ? `+${formatValue(option.price, model.currency)}`
+            : "sem custo extra";
+        } else {
+          contribution = "incluído no escopo";
+        }
+
+        return `- ${group.title}: ${option.label}${detail} (${contribution})`;
       });
 
       const urgent = model.daysFactor < 1;
+      const marginPercent = config.estimate && config.estimate.marginPercent != null
+        ? Math.round(config.estimate.marginPercent * 100)
+        : 15;
+      const rangeText = formatMoneyRange(
+        model.rangeMin,
+        model.rangeMax,
+        model.currency.code
+      );
 
       return [
         "LEND BUILDS — ORÇAMENTO ESTIMADO",
         "",
-        `Faixa estimada: ${model.priceText} (${model.currency.code})`,
-        `Prazo estimado: ${model.deadlineText}${urgent ? " (urgência)" : ""}`,
+        `Valor calculado: ${model.priceText} (${model.currency.code})`,
+        `Faixa final conforme referências (±${marginPercent}%): ${rangeText}`,
+        `Prazo central: ${model.deadlineText}${urgent ? " (urgência aplicada)" : ""}`,
         "",
         "ESCOPO ESCOLHIDO:",
-        ...choiceLines,
+        ...scopeLines,
+        "",
+        "TERMOS COMERCIAIS:",
+        ...commercialLines,
         `- Moeda: ${model.currency.label}`,
+        "",
+        "COMPOSIÇÃO DO VALOR:",
+        `- Subtotal do escopo: ${formatValue(model.scopeSubtotal, model.currency)}`,
+        `- Subtotal com multiplicadores: ${formatValue(model.subtotalWithMultiplier, model.currency)}`,
+        `- Revisões / entrega extra: ${
+          model.extra > 0 ? `+${formatValue(model.extra, model.currency)}` : "incluso"
+        }`,
+        `- Valor calculado: ${model.priceText}`,
         "",
         "OBSERVAÇÃO:",
         config.disclaimer,
@@ -527,6 +578,7 @@
       const model = calculate();
 
       if (priceEl) priceEl.textContent = model.priceText;
+      if (rangeEl) rangeEl.textContent = model.rangeText;
       if (currencyEl) currencyEl.textContent = model.currency.code;
 
       if (deadlineEl) {
@@ -544,11 +596,7 @@
         const rows = [];
         rows.push({
           label: "Escopo do build",
-          value: formatMoneyRange(
-            roundTo(model.baseMin / model.currency.divisor, model.currency.step),
-            roundTo(model.baseMax / model.currency.divisor, model.currency.step),
-            model.currency.code
-          )
+          value: formatValue(model.scopeSubtotal, model.currency)
         });
 
         model.commercial.forEach(({ group, option }) => {
@@ -564,18 +612,14 @@
           rows.push({ label, value: detail });
         });
 
-        if (model.extraMin || model.extraMax) {
+        if (model.extra > 0) {
           rows.push({
             label: "Revisões / entrega extra",
-            value: formatMoneyRange(
-              roundTo(model.extraMin / model.currency.divisor, model.currency.step),
-              roundTo(model.extraMax / model.currency.divisor, model.currency.step),
-              model.currency.code
-            )
+            value: `+${formatValue(model.extra, model.currency)}`
           });
         }
 
-        rows.push({ label: "Total estimado", value: model.priceText, total: true });
+        rows.push({ label: "Valor calculado", value: model.priceText, total: true });
 
         breakdownEl.innerHTML = rows.map((row) => `
           <li${row.total ? ' class="total"' : ""}>

@@ -1,6 +1,6 @@
 # Lend Builds — Portfólio de construções para Minecraft
 
-Portfólio estático de builds feitas no **modo Criativo**, com galeria filtrável, modal de detalhes e uma **calculadora de orçamento** que mostra faixa de preço e prazo estimado em tempo real.
+Portfólio estático de builds feitas no **modo Criativo**, com galeria filtrável, modal de detalhes e uma **calculadora de orçamento** que mostra um valor central e prazo estimado em tempo real, com margem de ajuste de ±15%.
 
 O visual segue a mesma linguagem do portfólio de texturas: tema escuro, verde de destaque, dourado, tipografia pixelada e ilustrações isométricas.
 
@@ -116,18 +116,21 @@ A calculadora é montada a partir de `pricingConfig`, em `assets/js/data.js`. Ao
 
 ### Como o cálculo funciona
 
-1. Soma `price[0]` e `price[1]` das opções de escopo selecionadas → **subtotal mínimo/máximo em BRL**.
+1. Soma os `price` fixos das opções de escopo selecionadas → **subtotal em BRL**.
 2. Multiplica o subtotal pelos `multiplier` dos termos comerciais (exclusividade e urgência).
-3. Soma os `price` do extra de entrega **depois** dos multiplicadores.
-4. Converte para a moeda escolhida e arredonda pelo `step` configurado.
-5. Soma os `days` de todos os grupos, aplica `daysFactor` (urgência) e arredonda para cima.
+3. Soma o `price` fixo do extra de entrega **depois** dos multiplicadores.
+4. Soma os `days` de todos os grupos, aplica `daysFactor` (urgência) e arredonda para o dia inteiro.
+5. Converte o valor central para a moeda escolhida e arredonda pelo `step`.
+6. Exibe o valor único em destaque e, abaixo, a faixa de **±`estimate.marginPercent`** (15%) ao redor dele.
+
+A faixa exibida é apenas uma margem de negociação. O valor central é calculado de forma determinística a partir das escolhas.
 
 ### Campos aceitos por opção
 
 | Campo | Significado |
 |---|---|
-| `price: [min, max]` | Faixa em BRL. `[0, 0]` aparece como “incluso”. |
-| `days: [min, max]` | Dias adicionados ao prazo. `[0, 0]` = sem prazo extra. |
+| `price: 250` | Valor fixo em BRL. `0` aparece como “incluso”. |
+| `days: 5` | Dias fixos adicionados ao prazo. `0` = sem prazo extra. |
 | `multiplier` | Fator aplicado sobre o subtotal. `1.3` = +30%. |
 | `daysFactor` | Fator aplicado ao prazo. `0.7` = cerca de 30% mais rápido. |
 | `base: true` | Marca o grupo de dimensões para exibir o valor sem “+”. |
@@ -154,32 +157,35 @@ A calculadora é montada a partir de `pricingConfig`, em `assets/js/data.js`. Ao
 
 | Opção | Preço (BRL) | Prazo |
 |---|---|---|
-| Pequena (até 50×50) | R$ 50–110 | 1–2 dias |
-| Média (51×51 a 150×150) | R$ 150–350 | 3–7 dias |
-| Grande (151×151 a 300×300) | R$ 400–950 | 7–15 dias |
-| Extra Grande / Mapa Completo (300×300+) | R$ 1.000–2.500+ | 15–30+ dias |
+| Pequena (até 50×50) | R$ 80 | 2 dias |
+| Média (51×51 a 150×150) | R$ 250 | 5 dias |
+| Grande (151×151 a 300×300) | R$ 675 | 11 dias |
+| Extra Grande / Mapa Completo (300×300+) | R$ 1.750 | 23 dias |
 
 **Adicionais de escopo**
 
 | Grupo | Opções |
 |---|---|
-| Densidade | Aberta +R$ 0–40 · Moderada +R$ 50–150 · Densa +R$ 150–450 |
-| Interior | Apenas exterior +R$ 0 · Simples +R$ 40–120 · Completo +R$ 120–350 |
-| Terreno | Pronto/plano +R$ 0 · Moderado +R$ 50–150 · Pesado +R$ 150–500 |
-| Estilo | Simples +R$ 0–50 · Intermediário +R$ 60–180 · Alta complexidade +R$ 150–450 |
-| Orgânicos | Sem +R$ 0 · Leves +R$ 50–160 · Pesados +R$ 180–650 |
-| Texturização | Padrão +R$ 0–50 · Avançada +R$ 80–250 |
+| Densidade | Aberta +R$ 20 · Moderada +R$ 100 · Densa +R$ 300 |
+| Interior | Apenas exterior +R$ 0 · Simples +R$ 80 · Completo +R$ 235 |
+| Terreno | Pronto/plano +R$ 0 · Moderado +R$ 100 · Pesado +R$ 325 |
+| Estilo | Simples +R$ 25 · Intermediário +R$ 120 · Alta complexidade +R$ 300 |
+| Orgânicos | Sem +R$ 0 · Leves +R$ 105 · Pesados +R$ 415 |
+| Texturização | Padrão +R$ 25 · Avançada +R$ 165 |
 
 **Termos comerciais**
 
 - Exclusividade: não exclusiva `1.0x` · 100% exclusiva `1.3x`
 - Urgência: normal `1.0x` · urgente `1.35x` com prazo `0.7x` (cerca de 30% menor)
-- Revisões/entrega: padrão +R$ 0 · extra +R$ 50–150, somado após os multiplicadores
+- Revisões/entrega: padrão +R$ 0 · extra +R$ 100, somado após os multiplicadores
 
 **Moedas**
 
-- BRL: valor direto, sem conversão (arredondado apenas para o real inteiro).
+- BRL: valor direto, sem conversão. A margem é arredondada de R$ 10 em R$ 10.
 - USD e EUR: BRL ÷ 3,5, arredondado para o valor inteiro.
+- O valor central usa `step`; a faixa usa `rangeStep` (ambos por moeda).
+
+**Exemplo com as opções padrão:** Média + Moderada + Simples + Padrão = **R$ 400**, prazo de **7 dias** e faixa de referência de **R$ 340 – R$ 460**.
 
 ### Alterando preços ou prazos
 
@@ -187,7 +193,7 @@ Exemplo — deixar a dimensão média mais cara e mais demorada:
 
 ```js
 { id: "medium", label: "Média", detail: "51×51 até 150×150 blocos",
-  price: [180, 420], days: [4, 8] }
+  price: 300, days: 6 }
 ```
 
 Exemplo — mudar a taxa de exclusividade para 40%:
@@ -197,12 +203,20 @@ Exemplo — mudar a taxa de exclusividade para 40%:
   detail: "uso único do cliente, sem revenda", multiplier: 1.4 }
 ```
 
+Exemplo — mudar a margem de referência para 10%:
+
+```js
+estimate: {
+  marginPercent: 0.10
+}
+```
+
 Exemplo — mudar a conversão internacional:
 
 ```js
 USD: {
   code: "USD", label: "Dólar (USD)", symbol: "$",
-  divisor: 5.0, step: 1,
+  divisor: 5.0, step: 1, rangeStep: 1,
   detail: "Conversão fixa de mercado: BRL ÷ 5,0."
 }
 ```
@@ -215,7 +229,7 @@ Adicione um objeto em `options` do grupo desejado. A interface cria o card autom
 
 ```js
 { id: "mega", label: "Mega", detail: "500×500+ blocos",
-  price: [3000, 6000], days: [30, 60] }
+  price: 4200, days: 45 }
 ```
 
 Se a opção for de um grupo `multiplier`, use `multiplier` em vez de `price`. Se for de um grupo `extra`, use `price` — ela será somada ao final.

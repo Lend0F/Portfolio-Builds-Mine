@@ -112,36 +112,46 @@ const portfolioData = {
    CALCULADORA — CONFIGURAÇÃO DE PREÇOS
    ------------------------------------------------------------
    COMO O CÁLCULO FUNCIONA
-   1. Soma `price[0]` (mínimo) e `price[1]` (máximo) de todos os
-      grupos de escopo = subtotal mínimo e máximo em BRL.
-   2. Aplica os `multiplier` dos termos comerciais sobre o subtotal.
-   3. Soma os `price` dos extras de entrega ao final.
-   4. Converte para a moeda escolhida e arredonda pelo `step`.
-   5. Prazo: soma `days` de todos os grupos, aplica `daysFactor`
-      (urgência reduz ~30%) e arredonda para cima.
+   1. Cada opção tem um valor fixo `price` em BRL e um prazo fixo
+      `days` em dias (sem faixas de mínimo/máximo).
+   2. O subtotal do escopo é a soma dos `price` das opções escolhidas.
+   3. O subtotal é multiplicado pelos `multiplier` dos termos
+      comerciais (exclusividade e urgência).
+   4. O `price` do grupo de entrega (type: "extra") é somado ao final.
+   5. O prazo central é a soma dos `days`, multiplicada pelo
+      `daysFactor` da urgência (~30% menor) e arredondada para o dia
+      inteiro.
+   6. O resultado mostra o valor calculado e uma faixa de referência
+      de ±`estimate.marginPercent` (15%) ao redor dele.
 
    PARA MUDAR PREÇOS: edite somente os números deste objeto.
    Cada opção aceita:
-   - price: [mínimo, máximo] em BRL
-   - days:  [mínimo, máximo] em dias
+   - price: valor único em BRL (0 = incluso)
+   - days:  prazo único em dias (0 = sem prazo extra)
    - multiplier: fator aplicado sobre o subtotal (termos comerciais)
    - daysFactor: fator aplicado ao prazo (urgência)
    O grupo base (dimensões) usa `base: true` apenas para exibir o
    valor sem o prefixo "+" na interface.
+
+   Os valores atuais são a média arredondada das faixas antigas:
+   preços e prazos viraram um número fixo por opção.
    ============================================================ */
 const pricingConfig = {
   /* ---------- Moedas ---------- */
   currencies: {
     BRL: {
-      code: "BRL", label: "Real (BRL)", symbol: "R$", divisor: 1, step: 1,
+      code: "BRL", label: "Real (BRL)", symbol: "R$", divisor: 1,
+      step: 1, rangeStep: 10,
       detail: "Valores calculados diretamente em reais."
     },
     USD: {
-      code: "USD", label: "Dólar (USD)", symbol: "$", divisor: 3.5, step: 1,
+      code: "USD", label: "Dólar (USD)", symbol: "$", divisor: 3.5,
+      step: 1, rangeStep: 1,
       detail: "Conversão fixa de mercado: BRL ÷ 3,5."
     },
     EUR: {
-      code: "EUR", label: "Euro (EUR)", symbol: "€", divisor: 3.5, step: 1,
+      code: "EUR", label: "Euro (EUR)", symbol: "€", divisor: 3.5,
+      step: 1, rangeStep: 1,
       detail: "Conversão fixa de mercado: BRL ÷ 3,5."
     }
   },
@@ -154,10 +164,10 @@ const pricingConfig = {
       hint: "Define o valor base e o prazo inicial do projeto.",
       defaultOption: "medium",
       options: [
-        { id: "small",  label: "Pequena",  detail: "até 50×50 blocos", price: [50, 110],    days: [1, 2] },
-        { id: "medium", label: "Média",    detail: "51×51 até 150×150 blocos", price: [150, 350], days: [3, 7] },
-        { id: "large",  label: "Grande",   detail: "151×151 até 300×300 blocos", price: [400, 950], days: [7, 15] },
-        { id: "xl",     label: "Extra Grande / Mapa Completo", detail: "300×300+ blocos", price: [1000, 2500], days: [15, 30] }
+        { id: "small",  label: "Pequena",  detail: "até 50×50 blocos", price: 80,   days: 2 },
+        { id: "medium", label: "Média",    detail: "51×51 até 150×150 blocos", price: 250,  days: 5 },
+        { id: "large",  label: "Grande",   detail: "151×151 até 300×300 blocos", price: 675,  days: 11 },
+        { id: "xl",     label: "Extra\u00A0Grande / Mapa\u00A0Completo", detail: "300×300+ blocos", price: 1750, days: 23 }
       ]
     },
     {
@@ -165,9 +175,9 @@ const pricingConfig = {
       hint: "Quanto do terreno será ocupado por estruturas e detalhes.",
       defaultOption: "moderate",
       options: [
-        { id: "open",     label: "Aberta / Espaçada", detail: "mais terreno livre, poucas estruturas", price: [0, 40],    days: [0, 0] },
-        { id: "moderate", label: "Moderada",          detail: "equilíbrio entre cenário e construções", price: [50, 150],  days: [1, 2] },
-        { id: "dense",    label: "Densa / Complexa",  detail: "muitas estruturas próximas, ruas e detalhes contínuos", price: [150, 450], days: [2, 5] }
+        { id: "open",     label: "Aberta / Espaçada", detail: "mais terreno livre, poucas estruturas", price: 20,  days: 0 },
+        { id: "moderate", label: "Moderada",          detail: "equilíbrio entre cenário e construções", price: 100, days: 2 },
+        { id: "dense",    label: "Densa / Complexa",  detail: "muitas estruturas próximas, ruas e detalhes contínuos", price: 300, days: 4 }
       ]
     },
     {
@@ -175,9 +185,9 @@ const pricingConfig = {
       hint: "Define se o projeto terá ambientes internos jogáveis.",
       defaultOption: "exterior",
       options: [
-        { id: "exterior", label: "Apenas Exterior", detail: "fachada / casca, sem interiores", price: [0, 0], days: [0, 0] },
-        { id: "simple",   label: "Interior Simples", detail: "divisões básicas e iluminação", price: [40, 120], days: [1, 1] },
-        { id: "full",     label: "Interior Completo e Decorado", detail: "móveis, salas temáticas e detalhes internos", price: [120, 350], days: [2, 4] }
+        { id: "exterior", label: "Apenas Exterior", detail: "fachada / casca, sem interiores", price: 0, days: 0 },
+        { id: "simple",   label: "Interior Simples", detail: "divisões básicas e iluminação", price: 80, days: 1 },
+        { id: "full",     label: "Interior Completo e Decorado", detail: "móveis, salas temáticas e detalhes internos", price: 235, days: 3 }
       ]
     },
     {
@@ -185,9 +195,9 @@ const pricingConfig = {
       hint: "Quanto o relevo precisará ser esculpido do zero.",
       defaultOption: "ready",
       options: [
-        { id: "ready",    label: "Terreno Pronto ou Plano", detail: "sem necessidade de esculpir", price: [0, 0], days: [0, 0] },
-        { id: "moderate", label: "Terreno Moderado", detail: "relevo suave, caminhos e vegetação básica", price: [50, 150], days: [1, 2] },
-        { id: "heavy",    label: "Terraforming Pesado", detail: "montanhas, ilhas, cavernas, rios e árvores customizadas", price: [150, 500], days: [2, 6] }
+        { id: "ready",    label: "Terreno Pronto ou Plano", detail: "sem necessidade de esculpir", price: 0, days: 0 },
+        { id: "moderate", label: "Terreno Moderado", detail: "relevo suave, caminhos e vegetação básica", price: 100, days: 2 },
+        { id: "heavy",    label: "Terraforming Pesado", detail: "montanhas, ilhas, cavernas, rios e árvores customizadas", price: 325, days: 4 }
       ]
     },
     {
@@ -195,9 +205,9 @@ const pricingConfig = {
       hint: "O nível de complexidade visual da construção.",
       defaultOption: "simple",
       options: [
-        { id: "simple",       label: "Simples / Direto", detail: "moderno limpo, medieval básico, estruturas geométricas", price: [0, 50], days: [0, 0] },
-        { id: "intermediate", label: "Intermediário / Detalhado", detail: "medieval detalhado, oriental, rústico rico", price: [60, 180], days: [1, 2] },
-        { id: "complex",      label: "Alta Complexidade", detail: "steampunk, cyberpunk, gótico pesado, fantasia elaborada", price: [150, 450], days: [2, 5] }
+        { id: "simple",       label: "Simples / Direto", detail: "moderno limpo, medieval básico, estruturas geométricas", price: 25, days: 0 },
+        { id: "intermediate", label: "Intermediário / Detalhado", detail: "medieval detalhado, oriental, rústico rico", price: 120, days: 2 },
+        { id: "complex",      label: "Alta Complexidade", detail: "steampunk, cyberpunk, gótico pesado, fantasia elaborada", price: 300, days: 4 }
       ]
     },
     {
@@ -205,9 +215,9 @@ const pricingConfig = {
       hint: "Esculturas orgânicas e vegetação customizada.",
       defaultOption: "none",
       options: [
-        { id: "none",  label: "Sem orgânicos", detail: "apenas formas arquitetônicas", price: [0, 0], days: [0, 0] },
-        { id: "light", label: "Orgânicos leves", detail: "árvores customizadas médias e pequenas esculturas", price: [50, 160], days: [1, 1] },
-        { id: "heavy", label: "Orgânicos pesados", detail: "dragões, estátuas gigantes, criaturas e árvores colossais", price: [180, 650], days: [2, 6] }
+        { id: "none",  label: "Sem orgânicos", detail: "apenas formas arquitetônicas", price: 0, days: 0 },
+        { id: "light", label: "Orgânicos leves", detail: "árvores customizadas médias e pequenas esculturas", price: 105, days: 1 },
+        { id: "heavy", label: "Orgânicos pesados", detail: "dragões, estátuas gigantes, criaturas e árvores colossais", price: 415, days: 4 }
       ]
     },
     {
@@ -215,8 +225,8 @@ const pricingConfig = {
       hint: "O nível de acabamento da paleta de blocos.",
       defaultOption: "standard",
       options: [
-        { id: "standard", label: "Padrão", detail: "paleta limpa e tradicional", price: [0, 50], days: [0, 0] },
-        { id: "advanced", label: "Avançada", detail: "degradês complexos, mistura fina de blocos, block displays, cabeças decorativas ou blocos de mods", price: [80, 250], days: [1, 2] }
+        { id: "standard", label: "Padrão", detail: "paleta limpa e tradicional", price: 25, days: 0 },
+        { id: "advanced", label: "Avançada", detail: "degradês complexos, mistura fina de blocos, block displays, cabeças decorativas ou blocos de mods", price: 165, days: 2 }
       ]
     }
   ],
@@ -246,8 +256,8 @@ const pricingConfig = {
       hint: "Ajustes adicionais e instalação no servidor do cliente.",
       defaultOption: "standard",
       options: [
-        { id: "standard", label: "Padrão", detail: "entrega em .schem/.litematic/mapa + até 2 rodadas de ajustes pequenos", price: [0, 0] },
-        { id: "extra",    label: "Extra", detail: "inserção/configuração direta no servidor ou pacote com mais revisões", price: [50, 150] }
+        { id: "standard", label: "Padrão", detail: "entrega em .schem/.litematic/mapa + até 2 rodadas de ajustes pequenos", price: 0 },
+        { id: "extra",    label: "Extra", detail: "inserção/configuração direta no servidor ou pacote com mais revisões", price: 100 }
       ]
     }
   ],
@@ -260,6 +270,11 @@ const pricingConfig = {
     minDays: 1,          // prazo mínimo exibido
     singular: "dia",
     plural: "dias"
+  },
+  estimate: {
+    /* Margem de ajuste exibida abaixo do valor calculado.
+       0.15 = faixa de -15% a +15% ao redor do valor central. */
+    marginPercent: 0.15
   },
   contact: {
     email: "contato@lend.com",

@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Press+Start+2P&amp;display=swap" rel="stylesheet">
   <link rel="stylesheet" href="assets/css/style.css?v=20261206">
-  <link rel="stylesheet" href="assets/css/calculator.css?v=20261206-3">
+  <link rel="stylesheet" href="assets/css/calculator.css?v=20261206-5">
 </head>
 <body>
 
@@ -111,7 +111,7 @@
           <span class="section-index">02 / ORÇAMENTO</span>
           <h2>Estime seu <span class="text-accent">projeto</span></h2>
           <p>
-            Monte o escopo do build e receba uma faixa de preço e um prazo estimado na hora.
+            Monte o escopo do build e receba um valor calculado e um prazo estimado na hora.
             Todos os projetos são feitos no modo Criativo, com entrega organizada e revisões incluídas.
           </p>
         </div>
@@ -142,11 +142,12 @@
           <aside class="calc-result" id="resultado" aria-live="polite" aria-atomic="true">
             <div class="result-card">
               <div class="result-top">
-                <span class="result-label"><span class="live-dot" aria-hidden="true"></span> Estimativa inicial</span>
+                <span class="result-label"><span class="live-dot" aria-hidden="true"></span> Valor estimado</span>
                 <span class="result-currency" id="result-currency">BRL</span>
               </div>
 
-              <p class="result-price" id="result-price">R$ 0 – R$ 0</p>
+              <p class="result-price" id="result-price">R$ 0</p>
+              <p class="result-range" id="result-range">Faixa final conforme referências: R$ 0 – R$ 0</p>
 
               <div class="result-deadline">
                 <span>Prazo estimado</span>
@@ -181,7 +182,7 @@
           <div class="calc-dock-main">
             <span class="calc-dock-label">Estimativa</span>
             <div class="calc-dock-line">
-              <strong id="calc-dock-price">R$ 0 – R$ 0</strong>
+              <strong id="calc-dock-price">R$ 0</strong>
               <span class="calc-dock-days" id="calc-dock-deadline">—</span>
             </div>
           </div>
@@ -303,7 +304,7 @@
   <!-- Toast para cópia do resumo -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="assets/js/data.js?v=20261206"></script>
-  <script src="assets/js/script.js?v=20261206"></script>
+  <script src="assets/js/data.js?v=20261206-3"></script>
+  <script src="assets/js/script.js?v=20261206-2"></script>
 </body>
 </html>
