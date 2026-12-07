@@ -60,6 +60,62 @@
   };
 
   /* ---------------------------------------------------------
+     URL sem hash (navegação em página única)
+     --------------------------------------------------------- */
+  const clearUrlHash = () => {
+    if (!window.location.hash) return;
+    try {
+      history.replaceState(null, "", window.location.pathname + window.location.search);
+    } catch (error) {
+      /* Fallback para ambientes que bloqueiam replaceState (ex.: file://). */
+    }
+  };
+
+  clearUrlHash();
+  window.addEventListener("DOMContentLoaded", clearUrlHash);
+  window.addEventListener("load", clearUrlHash);
+  window.addEventListener("hashchange", clearUrlHash);
+  window.setTimeout(clearUrlHash, 0);
+  window.setTimeout(clearUrlHash, 300);
+
+  /* ---------------------------------------------------------
+     Rolagem interna sem alterar a URL
+     --------------------------------------------------------- */
+  function initAnchors() {
+    const header = el(".site-header");
+
+    const scrollToTarget = (id) => {
+      /* Marca/nav "Início" sempre volta ao topo absoluto. */
+      if (id === "topo") {
+        window.scrollTo(0, 0);
+        return;
+      }
+
+      const target = document.getElementById(id);
+      if (!target) {
+        window.scrollTo(0, 0);
+        return;
+      }
+
+      const offset = header ? header.offsetHeight : 0;
+      const top = Math.max(0, target.getBoundingClientRect().top + window.pageYOffset - offset);
+      window.scrollTo(0, top);
+    };
+
+    els('a[href^="#"]').forEach((link) => {
+      const href = link.getAttribute("href");
+      if (!href || href === "#") return;
+
+      link.addEventListener("click", (event) => {
+        event.preventDefault();
+        clearUrlHash();
+        /* Espera o modal/menu fechar antes de rolar. */
+        window.requestAnimationFrame(() => scrollToTarget(href.slice(1)));
+      });
+    });
+  }
+
+  /* ---------------------------------------------------------
      Toast
      --------------------------------------------------------- */
   const toast = el("#toast");
@@ -759,6 +815,7 @@
     if (year) year.textContent = new Date().getFullYear();
 
     initMenu();
+    initAnchors();
     initCounters();
     initPortfolio();
 

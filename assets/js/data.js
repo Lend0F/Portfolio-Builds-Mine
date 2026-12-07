@@ -253,11 +253,11 @@ const pricingConfig = {
     },
     {
       id: "delivery", number: "10", title: "Revisões e formato de entrega", type: "extra",
-      hint: "Ajustes adicionais e instalação no servidor do cliente.",
+      hint: "Mais rodadas de revisão; a instalação no servidor fica por conta do cliente.",
       defaultOption: "standard",
       options: [
         { id: "standard", label: "Padrão", detail: "entrega em .schem/.litematic/mapa + até 2 rodadas de ajustes pequenos", price: 0 },
-        { id: "extra",    label: "Extra", detail: "inserção/configuração direta no servidor ou pacote com mais revisões", price: 100 }
+        { id: "extra",    label: "Extra", detail: "mais rodadas de revisão e ajustes; instalação por conta do cliente", price: 100 }
       ]
     }
   ],
